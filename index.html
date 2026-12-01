@@ -16,14 +16,17 @@
     header { background: var(--header-bg); color: #fff; padding:1rem; text-align:center; }
     nav { margin:1rem 0; text-align:center; }
     nav a { margin:0 1rem; color:var(--accent); text-decoration:none; font-weight:bold; }
-    .container { max-width:800px; margin:2rem auto; padding:0 1rem; color: #2c3e20; }
+    .container { max-width:800px; margin:2rem auto; padding:0 1rem; }
     .section { margin-bottom:2rem; }
     h2 { color:#555; }
     .github-link { display:inline-block; margin-top:0.5rem; }
     /* theme toggle */
     #theme-toggle { position:fixed; top:1rem; right:1rem; padding:0.5rem 0.75rem; background:var(--accent); color:#fff; border:none; border-radius:4px; cursor:pointer; font-weight:bold; }
-    body.dark { background:#121212; color:#e0e0e0; }
-    body.dark a { color:#ffeb3b; }
+    /* dark mode */
+    body.dark { background:#111; color:#1b5e20; }
+    body.dark header { background:#111; color:#fff; }
+    body.dark nav a { color:#ffe066; }
+    body.dark .container { background:#fff; color:#1b5e20; }
     /* extra tweaks */
     header { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
     nav a:hover { color:#388e3c; }
