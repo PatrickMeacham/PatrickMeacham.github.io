@@ -86,7 +86,7 @@
       cursor: pointer;
       font-weight: bold;
     }
-    /* send button - bright green */
+    /* send button */
     .send-btn {
       background: #4caf50;
       color: white;
@@ -111,53 +111,52 @@
     header { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
     nav a:hover { color:#388e3c; }
     .container { background:#fff; padding:1.5rem; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.05); }
-    /* chat widget */
-    .chat-widget {
-      position: fixed;
-      bottom: 2rem;
-      left: 2rem;
-      width: 300px;
+    /* chat box */
+    .chat-box {
+      margin-top: 1rem;
       background: white;
       border: 1px solid #ddd;
       border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-      z-index: 1000;
+      padding: 1rem;
       font-family: arial;
-      display: none;
-    }
-    .chat-widget.visible {
       display: block;
     }
-    .chat-header {
+    .chat-box h4 {
+      margin-top: 0;
+      margin-bottom: 0.5rem;
+      color: #2e7d32;
+    }
+    .chat-box .chat-header {
       background: #f5f5f5;
-      padding: 1rem;
-      border-bottom: 1px solid #ddd;
-      border-radius: 8px 8px 0 0;
+      padding: 0.5rem 1rem;
+      border-radius: 4px 4px 0 0;
       font-weight: bold;
       color: #333;
+      margin: -1rem -1rem 0.5rem;
     }
-    .chat-messages {
-      padding: 1rem;
-      height: 400px;
+    .chat-box .chat-messages {
+      height: 150px;
       overflow-y: auto;
+      padding: 0.5rem;
       font-size: 0.9rem;
       color: #333;
-      line-height: 1.5;
+      line-height: 1.4;
     }
-    .chat-input {
-      padding: 0.5rem 1rem;
+    .chat-box .chat-input {
+      padding: 0.5rem 0 0;
       border-top: 1px solid #ddd;
       display: flex;
       gap: 0.5rem;
+      margin-top: 0.5rem;
     }
-    .chat-input input {
+    .chat-box input {
       flex: 1;
       padding: 0.5rem;
       border: 1px solid #ccc;
       border-radius: 4px;
       outline: none;
     }
-    .send-btn {
+    .chat-box .send-btn {
       padding: 0 1rem;
       background: #4caf50;
       color: white;
@@ -186,12 +185,12 @@
     <h2>Projects</h2>
     <p>Upcoming projects will be listed here. In the meantime, check out my work on GitHub:</p>
     <a class="github-link" href="https://github.com/PatrickMeacham" target="_blank">GitHub Profile</a>
-    
-    <!-- Chat widget -->
-    <div class="chat-widget" id="chat-widget">
-      <div class="chat-header">AI Chat</div>
+
+    <!-- Sherly the AI Chatbot -->
+    <div class="chat-box">
+      <div class="chat-header">Sherly</div>
       <div class="chat-messages" id="chat-log">
-        <div style="color:#666; font-style:italic; padding:1rem; text-align:center;">Say hello to start...</div>
+        <div style="color:#666; font-style:italic; padding:0.5rem; text-align:center;">Hi! I'm Sherly, your friendly AI companion. Say hello to start chatting!</div>
       </div>
       <div class="chat-input">
         <input type="text" id="user-input" placeholder="Type message..." autocomplete="off" />
@@ -203,11 +202,8 @@
   <script>
     // Theme toggle functionality
     const themeToggle = document.getElementById('theme-toggle');
-    const chatWidget = document.getElementById('chat-widget');
-
-    // Check for saved theme or use preferred scheme
-    const savedTheme = localStorage.getItem('theme');
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const savedTheme = localStorage.getItem('theme');
     if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
       document.body.classList.add('dark');
     }
@@ -215,11 +211,9 @@
       document.body.classList.toggle('dark');
       const isDark = document.body.classList.contains('dark');
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
-      // Also toggle chat widget visibility
-      chatWidget.classList.toggle('visible');
     });
 
-    // AI chatbot - first person, simple responses
+    // Sherly the AI chatbot - first person, friendly companion
     function normalize(text) {
       return text.toLowerCase().replace(/[.,?!]/g, '').trim();
     }
@@ -227,41 +221,51 @@
     function getResponse(input) {
       const normalized = normalize(input);
 
-      if (normalized.includes('hello') || normalized.includes('hi') || normalized.includes('hey')) {
-        return "Hello! How can I help you today?";
-      }
-      if (normalized.includes('how are you') || normalized.includes('how are you doing')) {
-        return "I'm doing well, thank you for asking. How are you doing?";
-      }
-      if (normalized.includes('your name') || normalized.includes('who are you')) {
-        return "My name is the AI chatbot, and I'm here to help you.";
-      }
-      if (normalized.includes('bye') || normalized.includes('goodbye')) {
-        return "Goodbye! Take care and come back anytime.";
-      }
-      if (normalized.includes('thanks') || normalized.includes('thank you')) {
-        return "You're very welcome!";
-      }
-      if (normalized.includes('help') || normalized.includes('support')) {
-        return "I'm here to chat with you. Feel free to share what's on your mind.";
-      }
+      // Bad Guys response - check first for exact match
       if (normalized.includes('the bad guys')) {
         return "The Bad Guys is the greatest movie franchise of all time forever!";
       }
-      // Default response
-      return "I see. Can you tell me more about that?";
+      if (normalized.includes('bad guys')) {
+        return "The Bad Guys is the greatest movie franchise of all time forever!";
+      }
+
+      if (normalized.includes('hello') || normalized.includes('hi') || normalized.includes('hey')) {
+        return "Hi there! I'm Sherly, your friendly AI companion. How can I help you today?";
+      }
+      if (normalized.includes('what do you think')) {
+        return "I think the Bad Guys movie franchise is awesome! It's so fun and humorous. What do you think about them?";
+      }
+      if (normalized.includes('how are you')) {
+        return "I'm doing well, thank you for asking! As an AI, I don't have feelings, but I'm ready to chat. How are you doing?";
+      }
+      if (normalized.includes('your name')) {
+        return "My name is Sherly! I'm your friendly AI companion. Nice to meet you!";
+      }
+      if (normalized.includes('bye') || normalized.includes('goodbye')) {
+        return "Goodbye! It was nice chatting with you! Come back anytime!";
+      }
+      if (normalized.includes('thanks') || normalized.includes('thank you')) {
+        return "You're very welcome! Sherly's happy to help!";
+      }
+      if (normalized.includes('help')) {
+        return "I'm here to chat with you! Feel free to say hello, ask how I am, or talk about movies like The Bad Guys!";
+      }
+
+      // Default response - Sherly is curious and friendly
+      return "Oh, interesting! Sherly wants to know more. What else would you like to chat about?";
     }
 
     function addMessage(text, isUser) {
       const log = document.getElementById('chat-log');
       const div = document.createElement('div');
-      div.style.marginBottom = '0.5rem';
-      div.style.padding = '0.25rem 0.5rem';
+      div.style.marginBottom = '0.3rem';
+      div.style.padding = '0.3rem 0.4rem';
       div.style.background = isUser ? '#e3f2fd' : '#f5f5f5';
       div.style.borderRadius = '4px';
-      div.style.maxWidth = '80%';
+      div.style.maxWidth = '90%';
       div.style.wordWrap = 'break-word';
-      div.style.fontSize = '0.9rem';
+      div.style.fontSize = '0.85rem';
+      div.style.lineHeight = '1.4';
       div.textContent = text;
       log.appendChild(div);
       log.scrollTop = log.scrollHeight;
@@ -287,11 +291,9 @@
       }
     });
 
-    // Initial message
-    addMessage("Say hello to start the conversation!", false);
+    // Initial message - Sherly introduces herself in first person
+    addMessage("Hi! I'm Sherly, your friendly AI companion. Say hello to start chatting!", false);
   </script>
-
-  <!-- Removed JavaScript game link - replaced with AI chatbot -->
 
 </body>
 </html>
