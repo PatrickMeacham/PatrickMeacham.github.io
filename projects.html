@@ -86,6 +86,21 @@
       cursor: pointer;
       font-weight: bold;
     }
+    /* send button - bright green */
+    .send-btn {
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 0 1rem;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+      margin-left: 0.5rem;
+    }
+    .send-btn:hover {
+      background: #45a049;
+    }
     /* dark mode */
     body.dark { background:#111 !important; color:#e0e0e0 !important; }
     body.dark a { color:#ffeb3b !important; }
@@ -96,20 +111,6 @@
     header { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
     nav a:hover { color:#388e3c; }
     .container { background:#fff; padding:1.5rem; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.05); }
-    /* send button */
-    .send-btn {
-      background: #4caf50;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      padding: 0 1rem;
-      cursor: pointer;
-      font-weight: bold;
-      transition: background 0.3s;
-    }
-    .send-btn:hover {
-      background: #45a049;
-    }
     /* chat widget */
     .chat-widget {
       position: fixed;
@@ -156,7 +157,7 @@
       border-radius: 4px;
       outline: none;
     }
-    .chat-input button {
+    .send-btn {
       padding: 0 1rem;
       background: #4caf50;
       color: white;
@@ -186,11 +187,11 @@
     <p>Upcoming projects will be listed here. In the meantime, check out my work on GitHub:</p>
     <a class="github-link" href="https://github.com/PatrickMeacham" target="_blank">GitHub Profile</a>
     
-    <!-- AI Chatbot - Sherly -->
+    <!-- Chat widget -->
     <div class="chat-widget" id="chat-widget">
-      <div class="chat-header">Sherly AI Chat</div>
+      <div class="chat-header">AI Chat</div>
       <div class="chat-messages" id="chat-log">
-        <div style="color:#666; font-style:italic; padding:1rem; text-align:center;">Sherly says: Hello! I'm Sherly, your friendly AI companion. How can I brighten your day?</div>
+        <div style="color:#666; font-style:italic; padding:1rem; text-align:center;">Say hello to start...</div>
       </div>
       <div class="chat-input">
         <input type="text" id="user-input" placeholder="Type message..." autocomplete="off" />
@@ -218,72 +219,37 @@
       chatWidget.classList.toggle('visible');
     });
 
-    // Sherly the AI chatbot - bright, positive, cheerful, friendly, and funny!
-    const sherlyGreetings = [
-      "Hey there! 🌟 How can I help you today?",
-      "Hello! ✨ I'm Sherly, and I'm ready to chat! What's on your mind?",
-      "Hi! 😊 Sherly here! What can I do for you?",
-      "Hey! 👋 Sherly speaking! What's up?",
-      "Hello! 🌈 I'm Sherly! Let's have some fun!"
-    ];
-
-    const sherlyResponses = {
-      hello: [
-        "Hey there! 🌟 How can I help you today?",
-        "Hello! ✨ I'm Sherly, and I'm ready to chat! What's on your mind?",
-        "Hi! 😊 Sherly here! What can I do for you?"
-      ],
-      how_are_you: [
-        "I'm doing fantastic, thanks for asking! How about you? 🌟",
-        "Great! Sherly's having a wonderful day! How are you doing?",
-        "Fantastic! Sherly's energy is through the roof! How about you?"
-      ],
-      name: [
-        "My name is Sherly! I'm your friendly AI companion! ✨",
-        "Sherly at your service! That's me! What can I call you?",
-        "I'm Sherly, your AI buddy! Nice to meet you!"
-      ],
-      goodbye: [
-        "Take care! 🌟 Sherly will miss you! Come back soon!",
-        "Goodbye! 🌈 Sherly wishes you a wonderful day! Farewell!",
-        "Bye! 😊 Sherly hopes to see you again soon!"
-      ],
-      thanks: [
-        "You're very welcome! 🌟 Sherly's happy to help!",
-        "My pleasure! 😊 Sherly's always here when you need me!",
-        "Anytime! 🌈 Sherly's happy to be of service!"
-      ],
-      help: [
-        "I'd be happy to help! 🌟 What do you need?",
-        "Consider it done! 😊 Sherly's on the case!",
-        "I'm on it! 🌈 What can I do for you?"
-      ],
-      i_feel: [
-        "That's great! 😊 Sherly loves positive vibes!",
-        "Sherly's here for you! 🌈 You've got this!",
-        "Fantastic! 🌟 Sherly's smiling with you!"
-      ],
-      default: [
-        "Oh! Sherly's not sure about that, but she's happy to listen! 🌟",
-      "Sherly's still learning! But she's here for you! 😊",
-        "Interesting! Sherly wants to know more! ✨"
-      ]
-    };
-
+    // AI chatbot - first person, simple responses
     function normalize(text) {
       return text.toLowerCase().replace(/[.,?!]/g, '').trim();
     }
 
     function getResponse(input) {
       const normalized = normalize(input);
-      const key = Object.keys(sherlyResponses).find(k => normalized.includes(k));
 
-      if (key && sherlyResponses[key]) {
-        const responses = sherlyResponses[key];
-        return responses[Math.floor(Math.random() * responses.length)];
+      if (normalized.includes('hello') || normalized.includes('hi') || normalized.includes('hey')) {
+        return "Hello! How can I help you today?";
       }
-
-      return sherlyResponses.default[Math.floor(Math.random() * sherlyResponses.default.length)];
+      if (normalized.includes('how are you') || normalized.includes('how are you doing')) {
+        return "I'm doing well, thank you for asking. How are you doing?";
+      }
+      if (normalized.includes('your name') || normalized.includes('who are you')) {
+        return "My name is the AI chatbot, and I'm here to help you.";
+      }
+      if (normalized.includes('bye') || normalized.includes('goodbye')) {
+        return "Goodbye! Take care and come back anytime.";
+      }
+      if (normalized.includes('thanks') || normalized.includes('thank you')) {
+        return "You're very welcome!";
+      }
+      if (normalized.includes('help') || normalized.includes('support')) {
+        return "I'm here to chat with you. Feel free to share what's on your mind.";
+      }
+      if (normalized.includes('the bad guys')) {
+        return "The Bad Guys is the greatest movie franchise of all time forever!";
+      }
+      // Default response
+      return "I see. Can you tell me more about that?";
     }
 
     function addMessage(text, isUser) {
@@ -321,8 +287,8 @@
       }
     });
 
-    // Send initial message from Sherly
-    addMessage("Sherly says: Hello! I'm Sherly, your friendly AI companion. How can I brighten your day?", false);
+    // Initial message
+    addMessage("Say hello to start the conversation!", false);
   </script>
 
   <!-- Removed JavaScript game link - replaced with AI chatbot -->
