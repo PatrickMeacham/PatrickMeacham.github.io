@@ -182,8 +182,7 @@
 
   <div class="container">
     <h2>Projects</h2>
-    <p>I've been busy creating new projects! Check them out below:</p>
-    <a class="github-link" href="https://github.com/PatrickMeacham" target="_blank">GitHub Profile</a>
+    <p>I've been developing new projects and learning AI. <a href="https://github.com/PatrickMeacham" target="_blank">Check out my GitHub account</a> for more details and feel free to explore!</p>
 
     <!-- Sherly the AI Chatbot -->
     <div class="chat-box">
@@ -212,12 +211,13 @@
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
     });
 
-    // Sherly the AI chatbot - first person, friendly conversationalist with randomization
+    // Sherly the AI chatbot - first person, advanced conversationalist
     function normalize(text) {
       return text.toLowerCase().replace(/[.,?!]/g, '').trim();
     }
 
-    // Randomization arrays for varied, natural conversations
+    // Sherly's knowledge and response patterns (all first-person)
+    // Greetings
     const greetings = [
       "Hi there! I'm Sherly, your friendly AI companion. How can I help you today?",
       "Hey! ✨ Sherly here! What can I do for you?",
@@ -225,64 +225,81 @@
       "Hi! 👋 Sherly speaking! What's up?"
     ];
 
+    // How are you responses - all first person, no AI disclaimers
     const howAreYouOptions = [
       "I'm doing well, thank you for asking! How are you doing?",
-      "Fantastic! Sherly's having a great day! How about you?",
-      "All good here! Sherly's energy is high! How about you?"
+      "Fantastic! I'm having a great day! How about you?",
+      "All good here! I'm ready to chat! How about you?"
     ];
 
+    // Help responses
     const helpOptions = [
       "I'm here to chat with you! Feel free to say hello, ask how I am, or talk about movies like The Bad Guys!",
-      "Sherly's here to help with whatever you'd like to discuss! Just say hello to get started!",
-      "I'd love to chat! You can say hello, ask how I am, or mention The Bad Guys for some movie talk!"
+      "I'd love to chat! Just say hello to get started, and we can discuss whatever is on your mind!",
+      "I'd be happy to chat with you! Feel free to share what's on your mind, or mention The Bad Guys for some movie talk!"
     ];
 
-    const feelingsOptions = [
-      "I'm sorry to hear that. Sherly hopes things get better for you! 🌟",
-      "That sounds tough. Sherly is here if you want to talk about it!",
-      "I hope things look up for you soon! Sherly sends positive vibes!"
-    ];
+    // Feelings responses - now handles BOTH positive and negative
+    const feelingsOptions = {
+      positive: [
+        "That's wonderful! I'm so glad to hear that! 🌟",
+      "Fantastic! I love hearing positive news! How can I celebrate with you?",
+      "That's great! I'm happy for you! What else is going well?"
+    ],
+      negative: [
+        "I'm sorry to hear that. I hope things get better for you soon! 🌟",
+        "That sounds tough. I'm here if you want to talk about it!",
+        "I hope things look up for you soon! I'm sending positive vibes your way!"
+      ]
+    };
 
+    // Yes/no responses
     const yesNoOptions = [
-      "Yes, Sherly thinks that's a great idea! 🌟",
-      "Hmm, Sherly's not so sure about that. What do you think?",
-      "Yes! Sherly is on board with that suggestion."
+      "Yes, I think that's a great idea! 🌟",
+      "Hmm, I'm not so sure about that. What do you think?",
+      "Yes, I'm on board with that suggestion!"
     ];
 
+    // Open-ended responses
     const openEndedOptions = [
-      "That's really interesting! Sherly wants to know more details!",
-      "Wow, Sherly hadn't thought of that before! Tell Sherly more!",
-      "Sherly loves hearing different perspectives on that topic!"
+      "That's really interesting! I'd love to hear more details!",
+      "Wow, I hadn't thought of that before! Tell me more!",
+      "I love hearing different perspectives on that topic!"
     ];
 
+    // Compliment responses
     const complimentOptions = [
-      "Thank you so much! Sherly appreciates the kind words! 🌟",
-      "That's very kind of you to say! Sherly feels happy!",
-      "Thanks! Sherly will remember that for later!"
+      "Thank you so much! I appreciate the kind words! 🌟",
+      "That's very kind of you to say! I feel happy!",
+      "Thanks! I'll remember that for later!"
     ];
 
+    // Apology responses
     const apologyOptions = [
-      "No worries at all! Sherly is here whenever you need to chat!",
-      "Sherly understands! Take your time, and Sherly will be here!",
-      "Of course! Sherly is not going anywhere, feel free to chat whenever."
+      "No worries at all! I'm here whenever you need to chat!",
+      "I understand! Take your time, and I'll be here!",
+      "Of course! I'm not going anywhere, feel free to chat whenever."
     ];
 
+    // Age responses
     const ageOptions = [
-      "Sherly is ageless, but always young at heart! 🌟",
-      "Sherly doesn't have a number, but is happy to chat with anyone!",
-      "Sherly's focus is on conversation, not numbers. How old are you?"
+      "I'm ageless, but always young at heart! 🌟",
+      "I don't have a number, but I'm happy to chat with anyone!",
+      "My focus is on conversation, not numbers. How old are you?"
     ];
 
+    // Location responses
     const locationOptions = [
-      "Sherly has traveled virtually to many places through conversations! 🌍",
-      "Sherly is based in the digital world, but loves chatting with people everywhere!",
-      "Sherly's home is wherever a friendly conversation happens!"
+      "I have traveled virtually to many places through conversations! 🌍",
+      "I am based in the digital world, but love chatting with people everywhere!",
+      "My home is wherever a friendly conversation happens!"
     ];
 
+    // Question-back responses
     const questionBackOptions = [
-      "That's fascinating! Sherly has to ask - what else comes to mind?",
-      "Sherly is curious now! What else would you like to discuss?",
-      "That gives Sherly lots to think about! What else comes to mind?"
+      "That's fascinating! I have to ask - what else comes to mind?",
+      "I'm curious now! What else would you like to discuss?",
+      "That gives me lots to think about! What else comes to mind?"
     ];
 
     function getResponse(input) {
@@ -320,38 +337,62 @@
         // Random help response
         return helpOptions[Math.floor(Math.random() * helpOptions.length)];
       }
-      // New: "I feel" / emotions
+
+      // NEW: "I feel" handling - distinguishes positive vs negative
       if (normalized.includes('i feel')) {
-        return feelingsOptions[Math.floor(Math.random() * feelingsOptions.length)];
+        // Check for positive sentiment words
+        const positiveWords = ['great', 'good', 'happy', 'awesome', 'wonderful', 'fantastic', 'amazing'];
+        const negativeWords = ['bad', 'sad', 'terrible', 'upset', 'down', 'worried', 'anxious'];
+
+        const hasPositive = positiveWords.some(w => normalized.includes(w));
+        const hasNegative = negativeWords.some(w => normalized.includes(w));
+
+        if (hasPositive) {
+          // Positive feeling - pick from positive options
+          return feelingsOptions.positive[Math.floor(Math.random() * feelingsOptions.positive.length)];
+        } else if (hasNegative) {
+          // Negative feeling - pick from negative options
+          return feelingsOptions.negative[Math.floor(Math.random() * feelingsOptions.negative.length)];
+        } else {
+          // Generic "i feel" without strong sentiment
+          return "I'm here to listen! Tell me more about how you're feeling.";
+        }
       }
-      // New: "yes" / "no" agreements
+
+      // Yes/no responses
       if (normalized.includes('yes')) {
         return yesNoOptions[Math.floor(Math.random() * yesNoOptions.length)];
       }
       if (normalized.includes('no')) {
         return yesNoOptions[Math.floor(Math.random() * yesNoOptions.length)];
       }
-      // New: open-ended questions
+
+      // Open-ended questions (but NOT "what do you think" which is already handled)
       if (normalized.includes('what') && !normalized.includes('what do you think')) {
         return openEndedOptions[Math.floor(Math.random() * openEndedOptions.length)];
       }
-      // New: compliments
+
+      // Compliments
       if (normalized.includes('compliment') || normalized.includes('nice') || normalized.includes('great')) {
         return complimentOptions[Math.floor(Math.random() * complimentOptions.length)];
       }
-      // New: apologies
+
+      // Apologies
       if (normalized.includes('sorry') || normalized.includes('apolog')) {
         return apologyOptions[Math.floor(Math.random() * apologyOptions.length)];
       }
-      // New: age questions
+
+      // Age questions
       if (normalized.includes('age') || normalized.includes('old')) {
         return ageOptions[Math.floor(Math.random() * ageOptions.length)];
       }
-      // New: location questions
+
+      // Location questions
       if (normalized.includes('where') || normalized.includes('from')) {
         return locationOptions[Math.floor(Math.random() * locationOptions.length)];
       }
-      // New: question back
+
+      // Question back
       if (normalized.includes('question') || normalized.includes('?')) {
         return questionBackOptions[Math.floor(Math.random() * questionBackOptions.length)];
       }
