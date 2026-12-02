@@ -147,7 +147,6 @@
       border-top: 1px solid #ddd;
       display: flex;
       gap: 0.5rem;
-      margin-top: 0.5rem;
     }
     .chat-box input {
       flex: 1;
@@ -202,8 +201,11 @@
   <script>
     // Theme toggle functionality
     const themeToggle = document.getElementById('theme-toggle');
-    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const chatWidget = document.getElementById('chat-widget');
+
+    // Check for saved theme or use preferred scheme
     const savedTheme = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
       document.body.classList.add('dark');
     }
@@ -211,12 +213,34 @@
       document.body.classList.toggle('dark');
       const isDark = document.body.classList.contains('dark');
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      // Also toggle chat widget visibility
+      chatWidget.classList.toggle('visible');
     });
 
-    // Sherly the AI chatbot - first person, friendly companion
+    // Sherly the AI chatbot - first person, friendly companion with randomization
     function normalize(text) {
       return text.toLowerCase().replace(/[.,?!]/g, '').trim();
     }
+
+    // Randomization arrays for more varied responses
+    const greetings = [
+      "Hi there! I'm Sherly, your friendly AI companion. How can I help you today?",
+      "Hey! ✨ Sherly here! What can I do for you?",
+      "Hello! 😊 Sherly is ready to chat. What's on your mind?",
+      "Hi! 👋 Sherly speaking! What's up?"
+    ];
+
+    const howAreYouOptions = [
+      "I'm doing well, thank you for asking! How are you doing?",
+      "Fantastic! Sherly's having a great day! How about you?",
+      "All good here! Sherly's energy is high! How about you?"
+    ];
+
+    const helpOptions = [
+      "I'm here to chat with you! Feel free to say hello, ask how I am, or talk about movies like The Bad Guys!",
+      "Sherly's here to help with whatever you'd like to discuss! Just say hello to get started!",
+      "I'd love to chat! You can say hello, ask how I am, or mention The Bad Guys for some movie talk!"
+    ];
 
     function getResponse(input) {
       const normalized = normalize(input);
@@ -230,13 +254,15 @@
       }
 
       if (normalized.includes('hello') || normalized.includes('hi') || normalized.includes('hey')) {
-        return "Hi there! I'm Sherly, your friendly AI companion. How can I help you today?";
+        // Random greeting
+        return greetings[Math.floor(Math.random() * greetings.length)];
       }
       if (normalized.includes('what do you think')) {
         return "I think the Bad Guys movie franchise is awesome! It's so fun and humorous. What do you think about them?";
       }
       if (normalized.includes('how are you')) {
-        return "I'm doing well, thank you for asking! As an AI, I don't have feelings, but I'm ready to chat. How are you doing?";
+        // Random "how are you" response
+        return howAreYouOptions[Math.floor(Math.random() * howAreYouOptions.length)];
       }
       if (normalized.includes('your name')) {
         return "My name is Sherly! I'm your friendly AI companion. Nice to meet you!";
@@ -245,14 +271,15 @@
         return "Goodbye! It was nice chatting with you! Come back anytime!";
       }
       if (normalized.includes('thanks') || normalized.includes('thank you')) {
-        return "You're very welcome! Sherly's happy to help!";
+        return "I'm happy to help!";
       }
       if (normalized.includes('help')) {
-        return "I'm here to chat with you! Feel free to say hello, ask how I am, or talk about movies like The Bad Guys!";
+        // Random help response
+        return helpOptions[Math.floor(Math.random() * helpOptions.length)];
       }
 
-      // Default response - Sherly is curious and friendly
-      return "Oh, interesting! Sherly wants to know more. What else would you like to chat about?";
+      // Default response
+      return "Oh, interesting! I want to know more. What else would you like to chat about?";
     }
 
     function addMessage(text, isUser) {
