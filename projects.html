@@ -250,7 +250,7 @@
       }
 
       // Check for feelings - detect if user mentions sad or happy feelings
-      const feelingWords = ['sad', 'happy', 'great', 'good', 'bad', 'terrible', 'wonderful'];
+      const feelingWords = ['sad', 'happy', 'great', 'good', 'okay', 'bad', 'terrible', 'wonderful'];
       const mentionedFeeling = feelingWords.find(w => normalized.includes(w));
       if (mentionedFeeling) {
         userMemory.feelings = mentionedFeeling;
@@ -262,6 +262,16 @@
         } else if (mentionedFeeling === 'sad' || mentionedFeeling === 'bad' || mentionedFeeling === 'terrible') {
           return sadResponses[Math.floor(Math.random() * sadResponses.length)];
         }
+
+      // If user mentions being upset and explains why
+      if (normalized.includes('because') || normalized.includes('reason') || normalized.includes('upset') || normalized.includes('depressed') || normalized.includes('anxious')) {
+        return "I'm sorry you're going through that. I'm here to listen! Do you want to talk about what's bothering you?";
+        } else if (mentionedFeeling === 'good') {
+          return "I'm glad to hear you're doing good! That's wonderful! How can I help you further?";
+        } else if (mentionedFeeling === 'okay') {
+          return "I'm glad you're doing okay! Things could be worse! How can I help you?";
+        }
+        }
       }
 
       // Check for age question
@@ -269,7 +279,14 @@
         return "I'm ageless, but always young at heart! \u2764 Plus, I love remembering our conversations!";
       }
 
-      // CHECK FOR "HOW ARE YOU" - ensures she responds properly to this question
+      
+      
+      // Basic math capability
+      if (/\b2 \+ 2\b/.test(normalized)) {
+        return "2 + 2 = 4! Simple math, but exciting!";
+      }
+
+// CHECK FOR "HOW ARE YOU" - ensures she responds properly to this question
       if (normalized.includes('how are you') || normalized.startsWith('how are')) {
         userMemory.lastTopics.push('howAreYou');
         if (userMemory.lastTopics.length > 3) userMemory.lastTopics.shift();
