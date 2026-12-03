@@ -325,10 +325,10 @@
           return normalize(prevInput).includes('the bad guys') || normalize(prevInput).includes('bad guys');
         });
         if (mentionedBefore) {
-          return "The Bad Guys is absolutely fantastic! Since you mentioned them before, I remember you love them too! What's your favorite part?";
+          return "The Bad Guys is absolutely fantastic! Since you mentioned them before, I remember you love them too! What is your favorite part?";
         }
       }
-      
+
       // If user expressed feelings before, acknowledge the continuity
       if (userPreferences.feelings !== 'neutral') {
         if (normalized.includes('how are you') || normalized.includes('how are')) {
@@ -339,12 +339,23 @@
           }
         }
       }
-      
+
       // If user mentioned their name before, reference it naturally
       if (normalized.includes('name')) {
         return "My name is Sherly! I'm your friendly AI companion. Nice to meet you" + (conversationHistory.length > 2 ? ' again' : '') + "!";
       }
-      
+
+      // General topic memory: check if input keywords appeared in previous conversation
+      const inputWords = normalized.split(' ').filter(w => w.length > 3);
+      const mentionedBefore = conversationHistory.slice(0, -1).some(function(prevInput) {
+        return normalize(prevInput).split(' ').some(function(prevWord) {
+          return inputWords.some(prevWordWord => prevNormalized.includes(prevWordWord));
+        });
+      });
+      if (mentionedBefore) {
+        return "It is nice to talk about " + normalized.replace(/[^a-zA-Z]/g, ' ') + " again! I remember you mentioned this before.";
+      }
+
       return baseResponse;
     }
 
