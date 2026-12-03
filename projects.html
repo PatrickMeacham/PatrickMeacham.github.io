@@ -268,22 +268,22 @@
       }
 
       // Check for age question
-      if (/\b(how old|age)\b/.test(input)) {
+      if (/\b(how old|age)\b/.test(normalized)) {
         return responses.age;
       }
 
       // Check for greetings
-      if (/\b(hello|hi|hey|greetings)\b/.test(input)) {
+      if (/\b(hello|hi|hey|greetings)\b/.test(normalized)) {
         return responses.greeting;
       }
 
       // Check for bye
-      if (/\b(goodbye|bye|see you)\b/.test(input)) {
+      if (/\b(goodbye|bye|see you)\b/.test(normalized)) {
         return responses.goodbye;
       }
 
       // Check for thanks
-      if (/\bthanks|thank you\b/.test(input)) {
+      if (/\bthanks|thank you\b/.test(normalized)) {
         return responses.thankYou;
       }
 
