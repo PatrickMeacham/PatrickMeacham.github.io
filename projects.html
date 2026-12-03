@@ -481,10 +481,7 @@
         conversationHistory.shift(); // Remove oldest entry
       }
       
-      // Update user preferences based on what they say
-      updateUserPreferences(input);
-      
-      // Check each pattern in order
+      // Check each pattern in order (without updating preferences yet)
       const patterns = [
         responsePatterns.greeting,
         responsePatterns.badGuys,
@@ -503,12 +500,21 @@
         responsePatterns.questionBack,
       ];
       
+      let baseResponse = null;
       for (const pattern of patterns) {
         const result = pattern(input);
         if (result) {
-          // Apply contextual enhancement if we have context
-          return getContextualResponse(result, input);
+          baseResponse = result;
+          break;
         }
+      }
+      
+      // Update user preferences based on what they say (after pattern check)
+      updateUserPreferences(input);
+      
+      // Apply contextual enhancement if we have a base response
+      if (baseResponse) {
+        return getContextualResponse(baseResponse, input);
       }
       
       // Default response
