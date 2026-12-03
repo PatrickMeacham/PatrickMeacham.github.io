@@ -324,7 +324,7 @@
         const mentionedBefore = conversationHistory.slice(0, -1).some(function(prevInput) {
           return normalize(prevInput).includes('the bad guys') || normalize(prevInput).includes('bad guys');
         });
-        if (mentionedBefore || userPreferences.favoriteMovies.includes('The Bad Guys')) {
+        if (mentionedBefore) {
           return "The Bad Guys is absolutely fantastic! Since you mentioned them before, I remember you love them too! What's your favorite part?";
         }
       }
