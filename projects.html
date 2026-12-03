@@ -272,7 +272,17 @@
         return responses.age;
       }
 
-      // Check for greetings
+      
+
+      // CHECK FOR "HOW ARE YOU" - ensures she responds properly to this question
+      if (/\bhow are (you|i)\b/.test(normalized)) {
+        // Remember this topic in memory
+        if (!userMemory.lastTopics.includes('howAreYou')) {
+          userMemory.lastTopics.push('howAreYou');
+          if (userMemory.lastTopics.length > 3) userMemory.lastTopics.shift();
+        }
+        return responses.howAreYou;
+      }// Check for greetings
       if (/\b(hello|hi|hey|greetings)\b/.test(normalized)) {
         return responses.greeting;
       }
