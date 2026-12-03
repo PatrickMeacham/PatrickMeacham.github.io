@@ -251,29 +251,33 @@
       }
 
       // Check for age question
-      if (/\\b(how old|age)\\b/.test(normalized)) {
+      if (normalized.includes('how old') || normalized.includes('age')) {
         return "I'm ageless, but always young at heart! \u2764 Plus, I love remembering our conversations!";
       }
 
       // CHECK FOR "HOW ARE YOU" - ensures she responds properly to this question
-      if (/\\bhow are (you|i)\\b/.test(normalized)) {
+      if (normalized.includes('how are you') || normalized.startsWith('how are')) {
         userMemory.lastTopics.push('howAreYou');
         if (userMemory.lastTopics.length > 3) userMemory.lastTopics.shift();
         return howAreYouResponses[Math.floor(Math.random() * howAreYouResponses.length)];
       }
 
       // Check for greetings - random selection from multiple options
-      if (/\\b(hello|hi|hey|greetings)\\b/.test(normalized)) {
+      const greetingKeywords = ['hello', 'hi', 'hey', 'greetings'];
+      const normalizedStartsWithGreeting = greetingKeywords.some(w => normalized.startsWith(w));
+      const normalizedContainsGreeting = greetingKeywords.some(w => normalized.includes(' ' + w + ' '));
+      if (normalizedStartsWithGreeting || normalizedContainsGreeting) {
         return greetings[Math.floor(Math.random() * greetings.length)];
       }
 
       // Check for bye
-      if (/\\b(goodbye|bye|see you)\\b/.test(normalized)) {
+      const byeKeywords = ['goodbye', 'bye', 'see you'];
+      if (byeKeywords.some(kw => normalized.includes(kw))) {
         return "Goodbye! It was lovely chatting with you! Come back anytime! \u2764";
       }
 
       // Check for thanks
-      if (/\\bthanks|thank you\\b/.test(normalized)) {
+      if (normalized.includes('thanks') || normalized.includes('thank you')) {
         return "I'm happy to help! Remember, I'll remember our conversation the next time you visit!";
       }
 
