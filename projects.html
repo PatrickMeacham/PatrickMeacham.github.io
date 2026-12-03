@@ -266,14 +266,12 @@
       // If user mentions being upset and explains why
       if (normalized.includes('because') || normalized.includes('reason') || normalized.includes('upset') || normalized.includes('depressed') || normalized.includes('anxious')) {
         return "I'm sorry you're going through that. I'm here to listen! Do you want to talk about what's bothering you?";
-        } else if (mentionedFeeling === 'good') {
+      } else if (mentionedFeeling === 'good') {
           return "I'm glad to hear you're doing good! That's wonderful! How can I help you further?";
         } else if (mentionedFeeling === 'okay') {
           return "I'm glad you're doing okay! Things could be worse! How can I help you?";
         }
         }
-      }
-
       // Check for age question
       if (normalized.includes('how old') || normalized.includes('age')) {
         return "I'm ageless, but always young at heart! \u2764 Plus, I love remembering our conversations!";
