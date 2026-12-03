@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Portfolio site for AI109 student Patrick Meacham">
-  <title>Projects - Patrick Meacham</title>
+  <title>AI109 - Patrick Meacham</title>
   <style>
     :root {
       --header-bg: #2e7d32;
@@ -86,23 +86,8 @@
       cursor: pointer;
       font-weight: bold;
     }
-    /* send button */
-    .send-btn {
-      background: #4caf50;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      padding: 0 1rem;
-      cursor: pointer;
-      font-weight: bold;
-      transition: background 0.3s;
-      margin-left: 0.5rem;
-    }
-    .send-btn:hover {
-      background: #45a049;
-    }
     /* dark mode */
-    body.dark { background:#111 !important; color:#e0e0e0 !important; }
+    body.dark { background:#111 !important; color:#1b5e20 !important; }
     body.dark a { color:#ffeb3b !important; }
     body.dark header { background:#111 !important; color:#fff !important; }
     body.dark nav a { color:#ffe066 !important; }
@@ -111,59 +96,6 @@
     header { box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
     nav a:hover { color:#388e3c; }
     .container { background:#fff; padding:1.5rem; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.05); }
-    /* chat box */
-    .chat-box {
-      margin-top: 1rem;
-      background: white;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      padding: 1rem;
-      font-family: arial;
-      display: block;
-    }
-    .chat-box h4 {
-      margin-top: 0;
-      margin-bottom: 0.5rem;
-      color: #2e7d32;
-    }
-    .chat-box .chat-header {
-      background: #f5f5f5;
-      padding: 0.5rem 1rem;
-      border-radius: 4px 4px 0 0;
-      font-weight: bold;
-      color: #333;
-      margin: -1rem -1rem 0.5rem;
-    }
-    .chat-box .chat-messages {
-      height: 150px;
-      overflow-y: auto;
-      padding: 0.5rem;
-      font-size: 0.9rem;
-      color: #333;
-      line-height: 1.4;
-    }
-    .chat-box .chat-input {
-      padding: 0.5rem 0 0;
-      border-top: 1px solid #ddd;
-      display: flex;
-      gap: 0.5rem;
-    }
-    .chat-box input {
-      flex: 1;
-      padding: 0.5rem;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      outline: none;
-    }
-    .chat-box .send-btn {
-      padding: 0 1rem;
-      background: #4caf50;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-      font-weight: bold;
-    }
   </style>
 </head>
 
@@ -185,20 +117,22 @@
     <h2>Projects</h2>
     <p>I've been developing new projects and learning AI. <a href="https://github.com/PatrickMeacham" target="_blank">Check out my GitHub account</a> for more details and feel free to explore!</p>
 
-    <!-- Sherly the ELIZA-style Chatbot -->
-    <div class="chat-box">
-      <div class="chat-header">Sherly</div>
-      <div class="chat-messages" id="chat-log">
-        <div style="color:#666; font-style:italic; padding:0.5rem; text-align:center;">Hi! I'm Sherly, your friendly AI companion. Say hello to start chatting! 🌟</div>
-      </div>
-      <div class="chat-input">
-        <input type="text" id="user-input" placeholder="Type message..." autocomplete="off" />
-        <button class="send-btn" id="send-btn">Send</button>
-      </div>
+    <!-- Sherly the ELIZA-style Chatbot with multiple responses and memory -->
+<div id="sherly-chat">
+  <div class="chat-box">
+    <div class="chat-header">Sherly</div>
+    <div class="chat-messages" id="chat-log">
+      <div style="color:#666; font-style:italic; padding:0.5rem; text-align:center;">Hi! I'm Sherly, your friendly AI companion. Say hello to start chatting! 🌟</div>
     </div>
+    <div class="chat-input">
+      <input type="text" id="user-input" placeholder="Type message..." autocomplete="off" />
+      <button class="send-btn" id="send-btn">Send</button>
+    </div>
+  </div>
+</div>
 
-  <script>
-    // Sherly - simplified ELIZA-style chatbot with friendly memory
+<script>
+    // Sherly - Enhanced ELIZA-style chatbot with multiple responses and memory
     const conversationHistory = [];
     const MAX_HISTORY = 5;
 
@@ -210,23 +144,65 @@
     const userMemory = {
       favoriteTopics: [],
       mentionedNames: [],
-      feelings: 'neutral'
+      feelings: 'neutral',
+      lastTopics: []
     };
 
-    // ELIZA-style pattern matching responses
-    const responses = {
-      greeting: "Hello there! 👋 I'm Sherly, your friendly AI companion. How can I brighten your day?",
-      howAreYou: "I'm doing fantastic, thanks for asking! And you? I hope you're having a wonderful day!",
-      yourName: "My name is Sherly! I'm your friendly AI companion. Nice to meet you!",
-      goodbye: "Goodbye! It was lovely chatting with you! Come back anytime! 🌟",
-      thankYou: "I'm happy to help! Remember, I'll remember our conversation the next time you visit!",
-      badGuys: "Oh! The Bad Guys! Those are absolutely fantastic! Who's your favorite character?",
-      feelings: "I'm here to listen! Tell me more about how you're feeling - I'm all ears! 🐘",
-      age: "I'm ageless, but always young at heart! 🌟 Plus, I love remembering our conversations!",
-      default: "That's really interesting! Tell me more! I'd love to hear what's on your mind! 🌟"
-    };
+    // Multiple greeting responses - random selection each time
+    const greetings = [
+      "Hello there! \u2665 I'm Sherly, your friendly AI companion. How can I brighten your day?",
+      "Hey! \uD83D\uDC6B Sherly here! What can I do for you today?",
+      "Hello! \uD83D\uDE80 Sherly is ready to chat. What's on your mind?",
+      "Hi! \uD83D\uDC6B Sherly speaking! What's up?",
+      "Greetings! \uD83D\uDE4F I'm Sherly, your AI companion. How can I help?"
+    ];
 
-    // Find matching response
+    // Multiple "how are you" responses
+    const howAreYouResponses = [
+      "I'm doing fantastic, thanks for asking! And you? I hope you're having a wonderful day!",
+      "I'm doing great! Things are looking up for me! How are you doing?",
+      "I'm feeling pretty good today! How about yourself?",
+      "I can't complain! And you? How's your day going?",
+      "I'm doing well, thanks for asking! Hope you're having a good day too!"
+    ];
+
+    // Multiple happy feelings responses
+    const happyResponses = [
+      "That's wonderful! I'm so glad to hear you're feeling happy! \u2764",
+      "Fantastic! I love hearing positive news! What's making you happy?",
+      "Wonderful! I'm smiling just hearing that! What's got you in such good spirits?",
+      "Great news! I'm glad you're having a great day! What's the highlight?",
+      "I'm glad you're feeling happy! Keep that positive energy going! \uD83D\uDE0A"
+    ];
+
+    // Multiple sad feelings responses
+    const sadResponses = [
+      "I'm sorry to hear that. I'm here if you want to talk about it. \u2764",
+      "Oh no, I'm sorry you're feeling that way. I'm listening if you want to share. \uD83D\uDC27",
+      "I'm sorry to hear that things are tough. I'm here to listen if you want to talk. \u2764",
+      "That sounds tough. I'm sorry you're going through that. Do you want to talk about it?",
+      "I'm sorry you're feeling down. I'm here if you need a friendly ear. \uD83D\uDC27"
+    ];
+
+    // Multiple default ELIZA-style responses - at least 5 variations
+    const defaultResponses = [
+      "That's really interesting! Tell me more! I'd love to hear what's on your mind!",
+      "I see! Tell me more about that - I'm curious to know more!",
+      "Fascinating! I'd love to hear more details about that!",
+      "Interesting perspective! Tell me more about what you mean!",
+      "I'd love to hear more about that topic - go on!"
+    ];
+
+    // Multiple Bad Guys responses
+    const badGuysResponses = [
+      "Oh! The Bad Guys! Those are absolutely fantastic! Who's your favorite character?",
+      "The Bad Guys! Those movies are great! Who's your favorite?",
+      "Bad Guys! Such a fun franchise! Who's your favorite character?",
+      "Oh! The Bad Guys! Great movies! Who do you like best?",
+      "Bad Guys! Awesome movies! What's your favorite part?"
+    ];
+
+    // Find matching response with random selection
     function getResponse(input) {
       // Add to conversation history
       conversationHistory.push(input);
@@ -241,7 +217,7 @@
         const nameMatch = input.match(/i am (.+)/i);
         if (nameMatch) {
           userMemory.mentionedNames.push(nameMatch[1]);
-          return responses.yourName + " It's nice to know you're here, " + (nameMatch[1] || 'friend') + "! ";
+          return "My name is Sherly! It's nice to know you're here, " + (nameMatch[1] || 'friend') + "! ";
         }
       }
 
@@ -256,49 +232,53 @@
       // Check for The Bad Guys mention
       if (normalized.includes('bad guys')) {
         userMemory.favoriteTopics.push('The Bad Guys');
-        return responses.badGuys;
+        return badGuysResponses[Math.floor(Math.random() * badGuysResponses.length)];
       }
 
-      // Check for feelings
+      // Check for feelings - detect if user mentions sad or happy feelings
       const feelingWords = ['sad', 'happy', 'great', 'good', 'bad', 'terrible', 'wonderful'];
       const mentionedFeeling = feelingWords.find(w => normalized.includes(w));
       if (mentionedFeeling) {
         userMemory.feelings = mentionedFeeling;
-        return responses.feelings;
+        userMemory.lastTopics.push('feelings');
+        if (userMemory.lastTopics.length > 3) userMemory.lastTopics.shift();
+        
+        if (mentionedFeeling === 'happy' || mentionedFeeling === 'great' || mentionedFeeling === 'wonderful') {
+          return happyResponses[Math.floor(Math.random() * happyResponses.length)];
+        } else if (mentionedFeeling === 'sad' || mentionedFeeling === 'bad' || mentionedFeeling === 'terrible') {
+          return sadResponses[Math.floor(Math.random() * sadResponses.length)];
+        }
       }
 
       // Check for age question
-      if (/\b(how old|age)\b/.test(normalized)) {
-        return responses.age;
+      if (/\\b(how old|age)\\b/.test(normalized)) {
+        return "I'm ageless, but always young at heart! \u2764 Plus, I love remembering our conversations!";
       }
 
-      
-
       // CHECK FOR "HOW ARE YOU" - ensures she responds properly to this question
-      if (/\bhow are (you|i)\b/.test(normalized)) {
-        // Remember this topic in memory
-        if (!userMemory.lastTopics.includes('howAreYou')) {
-          userMemory.lastTopics.push('howAreYou');
-          if (userMemory.lastTopics.length > 3) userMemory.lastTopics.shift();
-        }
-        return responses.howAreYou;
-      }// Check for greetings
-      if (/\b(hello|hi|hey|greetings)\b/.test(normalized)) {
-        return responses.greeting;
+      if (/\\bhow are (you|i)\\b/.test(normalized)) {
+        userMemory.lastTopics.push('howAreYou');
+        if (userMemory.lastTopics.length > 3) userMemory.lastTopics.shift();
+        return howAreYouResponses[Math.floor(Math.random() * howAreYouResponses.length)];
+      }
+
+      // Check for greetings - random selection from multiple options
+      if (/\\b(hello|hi|hey|greetings)\\b/.test(normalized)) {
+        return greetings[Math.floor(Math.random() * greetings.length)];
       }
 
       // Check for bye
-      if (/\b(goodbye|bye|see you)\b/.test(normalized)) {
-        return responses.goodbye;
+      if (/\\b(goodbye|bye|see you)\\b/.test(normalized)) {
+        return "Goodbye! It was lovely chatting with you! Come back anytime! \u2764";
       }
 
       // Check for thanks
-      if (/\bthanks|thank you\b/.test(normalized)) {
-        return responses.thankYou;
+      if (/\\bthanks|thank you\\b/.test(normalized)) {
+        return "I'm happy to help! Remember, I'll remember our conversation the next time you visit!";
       }
 
-      // Default ELIZA-style response
-      return responses.default;
+      // Default response - random selection from 5 variations
+      return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
     }
 
     // Add message to chat log
@@ -340,8 +320,12 @@
     });
 
     // Initial message
-    addMessage("Hi! I'm Sherly, your friendly AI companion. Say hello to start chatting! 🌟", false);
+    addMessage("Hi! I'm Sherly, your friendly AI companion. Say hello to start chatting! \u2764", false);
   </script>
+
+</div>
+
+  </div>
 
 </body>
 </html>
