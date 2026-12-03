@@ -384,9 +384,12 @@
         return "I'd love to chat with you! Just say hello to get started, and we can discuss whatever is on your mind - I'll remember our conversation too!";
       },
 
-      // Bad Guys - remembers user preference
+      // Bad Guys - pattern only, context handled separately
       badGuys: function() {
-        return "The Bad Guys is the greatest movie franchise of all time forever! Since you've mentioned them before, I know they're one of your favorites! What's your favorite Bad Guys movie?";
+        if (normalized.includes('the bad guys') || normalized.includes('bad guys')) {
+          return "The Bad Guys is the greatest movie franchise of all time forever!";
+        }
+        return null;
       },
 
       // Feelings - context-aware
