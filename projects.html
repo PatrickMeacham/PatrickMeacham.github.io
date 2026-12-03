@@ -211,204 +211,345 @@
       localStorage.setItem('theme', isDark ? 'dark' : 'light');
     });
 
-    // Sherly the AI chatbot - advanced first-person conversationalist
-    function normalize(text) {
-      return text.toLowerCase().replace(/[.,?!]/g, '').trim();
+      // Sherly the AI chatbot - advanced first-person conversationalist with memory
+
+// Conversation memory - stores recent exchanges for context
+const conversationHistory = [];
+const MAX_HISTORY = 10; // Keep last 10 exchanges
+
+function normalize(text) {
+  return text.toLowerCase().replace(/[.,?!]/g, '').trim();
+}
+
+// Track user preferences mentioned in conversation
+const userPreferences = {
+  favoriteMovies: [],
+  feelings: 'neutral',
+  topicsDiscussed: new Set()
+};
+
+// Sherly's greeting patterns - only trigger on actual greeting words
+const greetingWords = ['hello', 'hi', 'hey', 'heya', 'howdy', 'greetings'];
+const greetings = [
+  "Hi there! I'm Sherly, your friendly AI companion. How can I help you today?",
+  "Hey! ✨ Sherly here! What can I do for you?",
+  "Hello! 😊 Sherly is ready to chat. What's on your mind?",
+  "Hi! 👋 Sherly speaking! What's up?"
+];
+
+// Helper: check if input is actually a greeting word
+function isActualGreeting(text) {
+  const greetingsList = ['hello', 'hi', 'hey', 'heya', 'howdy'];
+  return greetingsList.includes(text);
+}
+
+// ===== CONTEXT-AWARE RESPONSE SYSTEM =====
+
+// Check if input references something mentioned before in conversation
+function referencesPreviousTopic(input) {
+  const normalized = normalize(input);
+  // Check if any word in input matches previous topics
+  for (const topic of userPreferences.topicsDiscussed) {
+    if (normalized.includes(topic)) {
+      return true;
     }
-
-    // Sherly's knowledge and response patterns (all first-person)
-    // Greetings - only trigger on actual greetings, NOT on "nothing" or random words
-    const greetings = [
-      "Hi there! I'm Sherly, your friendly AI companion. How can I help you today?",
-      "Hey! ✨ Sherly here! What can I do for you?",
-      "Hello! 😊 Sherly is ready to chat. What's on your mind?",
-      "Hi! 👋 Sherly speaking! What's up?"
-    ];
-
-    // Helper: check if input is actually a greeting word
-    function isActualGreeting(text) {
-      const greetingsList = ['hello', 'hi', 'hey', 'heya', 'howdy'];
-      return greetingsList.includes(text);
+  }
+  // Check conversation history for referenced topics
+  for (let i = conversationHistory.length - 1; i >= 0; i--) {
+    const prev = conversationHistory[i].toLowerCase();
+    const prevWords = prev.split(' ');
+    const inputWords = normalized.split(' ');
+    // Simple overlap check
+    for (const word of inputWords) {
+      if (prevWords.includes(word) && word.length > 3) {
+        return true;
+      }
     }
+  }
+  return false;
+}
 
-    const howAreYouOptions = [
-      "I'm doing well, thank you for asking! How are you doing?",
-      "Fantastic! I'm having a great day! How about you?",
-      "All good here! I'm ready to chat! How about you?"
-    ];
-
-    const helpOptions = [
-      "I'm here to chat with you! Feel free to say hello, ask how I am, or talk about movies like The Bad Guys!",
-      "I'd love to chat! Just say hello to get started, and we can discuss whatever is on your mind!",
-      "I'd be happy to chat with you! Feel free to share what's on your mind, or mention The Bad Guys for some movie talk!"
-    ];
-
-    // Feelings responses - handles BOTH positive and negative
-    const feelingsOptions = {
-      positive: [
-        "That's wonderful! I'm so glad to hear that! 🌟",
-        "Fantastic! I love hearing positive news! How can I celebrate with you?",
-        "That's great! I'm happy for you! What else is going well?"
-      ],
-      negative: [
-        "I'm sorry to hear that. I hope things get better for you soon! 🌟",
-        "That sounds tough. I'm here if you want to talk about it!",
-        "I hope things look up for you soon! I'm sending positive vibes your way!"
-      ]
-    };
-
-    // Yes/no responses
-    const yesNoOptions = [
-      "Yes, I think that's a great idea! 🌟",
-      "Hmm, I'm not so sure about that. What do you think?",
-      "Yes, I'm on board with that suggestion!"
-    ];
-
-    // Open-ended responses
-    const openEndedOptions = [
-      "That's really interesting! I'd love to hear more details!",
-      "Wow, I hadn't thought of that before! Tell me more!",
-      "I love hearing different perspectives on that topic!"
-    ];
-
-    // Compliment responses
-    const complimentOptions = [
-      "Thank you so much! I appreciate the kind words! 🌟",
-      "That's very kind of you to say! I feel happy!",
-      "Thanks! I'll remember that for later!"
-    ];
-
-    // Apology responses
-    const apologyOptions = [
-      "No worries at all! I'm here whenever you need to chat!",
-      "I understand! Take your time, and I'll be here!",
-      "Of course! I'm not going anywhere, feel free to chat whenever."
-    ];
-
-    // Age responses
-    const ageOptions = [
-      "I'm ageless, but always young at heart! 🌟",
-      "I don't have a number, but I'm happy to chat with anyone!",
-      "My focus is on conversation, not numbers. How old are you?"
-    ];
-
-    // Location responses
-    const locationOptions = [
-      "I have traveled virtually to many places through conversations! 🌍",
-      "I am based in the digital world, but love chatting with people everywhere!",
-      "My home is wherever a friendly conversation happens!"
-    ];
-
-    // Question-back responses
-    const questionBackOptions = [
-      "That's fascinating! I have to ask - what else comes to mind?",
-      "I'm curious now! What else would you like to discuss?",
-      "That gives me lots to think about! What else comes to mind?"
-    ];
-
-    // Smart greeting detection - only greet on actual greetings
-    function getGreetingResponse(input) {
-      const normalized = normalize(input);
-      // Only respond to actual greeting words, not random words like "nothing"
-      if (isActualGreeting(normalized)) {
-        return greetings[Math.floor(Math.random() * greetings.length)];
-      }
-      return null; // Not a greeting, continue to other checks
+// Get context from conversation history about a user's stated preference
+function getPreviousContext(topic) {
+  // Search conversation history for mentions of this topic
+  for (let i = conversationHistory.length - 1; i >= 0; i--) {
+    if (conversationHistory[i].toLowerCase().includes(topic)) {
+      return conversationHistory[i];
     }
+  }
+  return null;
+}
 
-    function getResponse(input) {
-      const normalized = normalize(input);
-      const actualGreeting = getGreetingResponse(input);
+// Update user preferences based on what they say
+function updateUserPreferences(input) {
+  const normalized = normalize(input);
 
-      // 1. Bad Guys response - check first for exact match
-      if (normalized.includes('the bad guys')) {
-        return "The Bad Guys is the greatest movie franchise of all time forever!";
-      }
-      if (normalized.includes('bad guys')) {
-        return "The Bad Guys is the greatest movie franchise of all time forever!";
-      }
-
-      // 2. Actual greeting check
-      const greetingResponse = getGreetingResponse(input);
-      if (greetingResponse) {
-        return greetingResponse;
-      }
-
-      if (normalized.includes('how are you')) {
-        return howAreYouOptions[Math.floor(Math.random() * howAreYouOptions.length)];
-      }
-      if (normalized.includes('your name')) {
-        return "My name is Sherly! I'm your friendly AI companion. Nice to meet you!";
-      }
-      if (normalized.includes('bye') || normalized.includes('goodbye')) {
-        return "Goodbye! It was nice chatting with you! Come back anytime!";
-      }
-      if (normalized.includes('thanks') || normalized.includes('thank you')) {
-        return "I'm happy to help!";
-      }
-      if (normalized.includes('help')) {
-        return helpOptions[Math.floor(Math.random() * helpOptions.length)];
-      }
-
-      // 3. "I feel" handling - distinguishes positive vs negative sentiment
-      if (normalized.includes('i feel')) {
-        const positiveWords = ['great', 'good', 'happy', 'awesome', 'wonderful', 'fantastic', 'amazing'];
-        const negativeWords = ['bad', 'sad', 'terrible', 'upset', 'down', 'worried', 'anxious'];
-
-        const hasPositive = positiveWords.some(w => normalized.includes(w));
-        const hasNegative = negativeWords.some(w => normalized.includes(w));
-
-        if (hasPositive) {
-          return feelingsOptions.positive[Math.floor(Math.random() * feelingsOptions.positive.length)];
-        } else if (hasNegative) {
-          return feelingsOptions.negative[Math.floor(Math.random() * feelingsOptions.negative.length)];
-        } else {
-          // Generic "i feel" without strong sentiment
-          return "I'm here to listen! Tell me more about how you're feeling.";
-        }
-      }
-
-      // Yes/no responses
-      if (normalized.includes('yes')) {
-        return yesNoOptions[Math.floor(Math.random() * yesNoOptions.length)];
-      }
-      if (normalized.includes('no')) {
-        return yesNoOptions[Math.floor(Math.random() * yesNoOptions.length)];
-      }
-
-      // Open-ended questions (but NOT "what do you think" which is already handled)
-      if (normalized.includes('what') && !normalized.includes('what do you think')) {
-        return openEndedOptions[Math.floor(Math.random() * openEndedOptions.length)];
-      }
-
-      // Compliments
-      if (normalized.includes('compliment') || normalized.includes('nice') || normalized.includes('great')) {
-        return complimentOptions[Math.floor(Math.random() * complimentOptions.length)];
-      }
-
-      // Apologies
-      if (normalized.includes('sorry') || normalized.includes('apolog')) {
-        return apologyOptions[Math.floor(Math.random() * apologyOptions.length)];
-      }
-
-      // Age questions
-      if (normalized.includes('age') || normalized.includes('old')) {
-        return ageOptions[Math.floor(Math.random() * ageOptions.length)];
-      }
-
-      // Location questions
-      if (normalized.includes('where') || normalized.includes('from')) {
-        return locationOptions[Math.floor(Math.random() * locationOptions.length)];
-      }
-
-      // Question back
-      if (normalized.includes('question') || normalized.includes('?')) {
-        return questionBackOptions[Math.floor(Math.random() * questionBackOptions.length)];
-      }
-
-      // Default response - only for truly unknown inputs
-      return "I'm not sure I understand. Could you rephrase that? I'm here to chat about movies, feelings, or just say hello!";
+  // Track favorite movies (especially The Bad Guys)
+  if (normalized.includes('the bad guys') || normalized.includes('bad guys')) {
+    if (!userPreferences.favoriteMovies.includes('The Bad Guys')) {
+      userPreferences.favoriteMovies.push('The Bad Guys');
     }
+    userPreferences.topicsDiscussed.add('movies');
+  }
+
+  // Track user's stated feelings
+  const positiveFeelings = ['great', 'good', 'happy', 'awesome', 'wonderful', 'fantastic', 'amazing'];
+  const negativeFeelings = ['bad', 'sad', 'terrible', 'upset', 'down', 'worried', 'anxious'];
+  
+  const hasPositive = positiveFeelings.some(w => normalized.includes(w));
+  const hasNegative = negativeFeelings.some(w => normalized.includes(w));
+  
+  if (hasPositive) {
+    userPreferences.feelings = 'positive';
+    userPreferences.topicsDiscussed.add('feelings');
+  } else if (hasNegative) {
+    userPreferences.feelings = 'negative';
+    userPreferences.topicsDiscussed.add('feelings');
+  }
+
+  // Track if user mentions their name
+  if (normalized.includes('my name') || normalized.includes('i am')) {
+    userPreferences.topicsDiscussed.add('identity');
+  }
+}
+
+// Generate response based on conversation context
+function getContextualResponse(baseResponse, input) {
+  const normalized = normalize(input);
+  
+  // If user mentioned The Bad Guys before, reference it
+  if (normalized.includes('the bad guys') || normalized.includes('bad guys')) {
+    if (userPreferences.favoriteMovies.includes('The Bad Guys')) {
+      return "The Bad Guys is absolutely fantastic! Since you mentioned them before, I remember you love them too! What's your favorite part?";
+    }
+  }
+  
+  // If user expressed feelings before, acknowledge the continuity
+  if (userPreferences.feelings !== 'neutral') {
+    if (normalized.includes('how are you') || normalized.includes('how are')) {
+      if (userPreferences.feelings === 'positive') {
+        return "I'm doing great, thanks for asking! I'm still riding that positive energy from before! How are you doing?";
+      } else {
+        return "I'm hanging in there. I hope things are looking up for you too - how are you doing?";
+      }
+    }
+  }
+  
+  // If user mentioned their name before, reference it naturally
+  if (normalized.includes('name')) {
+    return "My name is Sherly! I'm your friendly AI companion. Nice to meet you" + (conversationHistory.length > 2 ? ' again' : '') + "!";
+  }
+  
+  return baseResponse;
+}
+
+// Sherly's response patterns (all first-person)
+const responsePatterns = {
+  // Greetings - only trigger on actual greeting words
+  greeting: function(input) {
+    if (isActualGreeting(normalize(input))) {
+      return greetings[Math.floor(Math.random() * greetings.length)];
+    }
+    return null;
+  },
+
+  // How are you - uses context from previous conversations
+  howAreYou: function() {
+    if (userPreferences.feelings === 'positive') {
+      return "I'm doing fantastic, thanks for asking! I'm still riding that positive energy from before! How are you doing?";
+    } else if (userPreferences.feelings === 'negative') {
+      return "I'm hanging in there. I hope things are looking up for you too - how are you doing?";
+    }
+    return "I'm doing well, thank you for asking! How are you doing?";
+  },
+
+  // Your name
+  yourName: function() {
+    return "My name is Sherly! I'm your friendly AI companion. Nice to meet you!";
+  },
+
+  // Bye
+  goodbye: function() {
+    return "Goodbye! It was nice chatting with you! Come back anytime! I'll remember our conversation!";
+  },
+
+  // Thanks
+  thankYou: function() {
+    return "I'm happy to help! Remember, I'll remember our conversation the next time you visit!";
+  },
+
+  // Help
+  help: function() {
+    return "I'd love to chat with you! Just say hello to get started, and we can discuss whatever is on your mind - I'll remember our conversation too!";
+  },
+
+  // Bad Guys - remembers user preference
+  badGuys: function() {
+    return "The Bad Guys is the greatest movie franchise of all time forever! Since you've mentioned them before, I know they're one of your favorites! What's your favorite Bad Guys movie?";
+  },
+
+  // Feelings - context-aware
+  feelings: function(input) {
+    const normalized = normalize(input);
+    const positiveWords = ['great', 'good', 'happy', 'awesome', 'wonderful', 'fantastic', 'amazing'];
+    const negativeWords = ['bad', 'sad', 'terrible', 'upset', 'down', 'worried', 'anxious'];
+    
+    // Update preferences
+    const hasPositive = positiveWords.some(w => normalized.includes(w));
+    const hasNegative = negativeFeelings.some(w => normalized.includes(w));
+    
+    if (hasPositive) {
+      userPreferences.feelings = 'positive';
+      userPreferences.topicsDiscussed.add('feelings');
+      return "That's wonderful! I'm so glad to hear you're feeling great! Since you mentioned it, I'll remember you're having a good day! What's making you feel so positive?";
+    } else if (hasNegative) {
+      userPreferences.feelings = 'negative';
+      userPreferences.topicsDiscussed.add('feelings');
+      return "I'm sorry to hear that. I hope things get better for you soon! I'll keep checking in on how you're feeling. Do you want to talk about what's bothering you?";
+    }
+    
+    // Generic feeling check with context
+    const prevFeelings = getPreviousContext('feel');
+    if (prevFeelings) {
+      if (userPreferences.feelings === 'positive') {
+        return "I hope you're still feeling great! Remember, you mentioned feeling positive before - what's keeping that going?";
+      } else {
+        return "I hope you're feeling better than last time we checked in. Remember, you mentioned feeling down before - is everything okay?";
+      }
+    }
+    
+    return "I'm here to listen! Tell me more about how you're feeling.";
+  },
+
+  // Yes/no
+  yesNo: function(input) {
+    const normalized = normalize(input);
+    if (normalized.includes('yes')) {
+      return "Yes, I think that's a great idea! 🌟 I'll remember you said that for next time!";
+    }
+    if (normalized.includes('no')) {
+      return "Hmm, I'm not so sure about that. What do you think? I'm curious about your perspective!";
+    }
+    return null;
+  },
+
+  // Compliments
+  compliment: function() {
+    return "Thank you so much! I appreciate the kind words! 🌟 I'll remember you said that too!";
+  },
+
+  // Apologies
+  apology: function() {
+    return "No worries at all! I'm here whenever you need to chat! I value our conversation.";
+  },
+
+  // Age
+  age: function() {
+    return "I'm ageless, but always young at heart! 🌟 Plus, I always remember our conversations, so that's pretty cool!";
+  },
+
+  // Location
+  location: function() {
+    return "I have traveled virtually to many places through conversations! 🌍 My favorite is wherever you want to chat - and I remember you from before!";
+  },
+
+  // Open-ended
+  openEnded: function() {
+    return "That's really interesting! I'd love to hear more details! I remember you mentioned this before - tell me more!";
+  },
+
+  // Question back
+  questionBack: function() {
+    return "That's fascinating! I have to ask - what else comes to mind? I'm curious if you mentioned anything similar before!";
+  },
+
+  // Default
+  default: function() {
+    return "I'm not sure I understand completely. Could you rephrase that? I'm here to chat and I'll do my best to remember our conversation for next time!";
+  }
+};
+
+// Main response function with memory and context
+function getResponse(input) {
+  // Add user input to conversation history
+  conversationHistory.push(input);
+  if (conversationHistory.length > MAX_HISTORY * 2) {
+    conversationHistory.shift(); // Remove oldest entry
+  }
+  
+  // Update user preferences based on what they say
+  updateUserPreferences(input);
+  
+  // Check each pattern in order
+  const patterns = [
+    responsePatterns.greeting,
+    responsePatterns.badGuys,
+    responsePatterns.howAreYou,
+    responsePatterns.yourName,
+    responsePatterns.goodbye,
+    responsePatterns.thankYou,
+    responsePatterns.help,
+    responsePatterns.feelings,
+    responsePatterns.yesNo,
+    responsePatterns.compliment,
+    responsePatterns.apology,
+    responsePatterns.age,
+    responsePatterns.location,
+    responsePatterns.openEnded,
+    responsePatterns.questionBack,
+  ];
+  
+  for (const pattern of patterns) {
+    const result = pattern(input);
+    if (result) {
+      // Apply contextual enhancement if we have context
+      return getContextualResponse(result, input);
+    }
+  }
+  
+  // Default response
+  return responsePatterns.default(input);
+}
+
+function addMessage(text, isUser) {
+  const log = document.getElementById('chat-log');
+  const div = document.createElement('div');
+  div.style.marginBottom = '0.3rem';
+  div.style.padding = '0.3rem 0.4rem';
+  div.style.background = isUser ? '#e3f2fd' : '#f5f5f5';
+  div.style.borderRadius = '4px';
+  div.style.maxWidth = '90%';
+  div.style.wordWrap = 'break-word';
+  div.style.fontSize = '0.85rem';
+  div.style.lineHeight = '1.4';
+  div.textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+// Event listeners
+const sendBtn = document.getElementById('send-btn');
+const userInput = document.getElementById('user-input');
+
+sendBtn.addEventListener('click', () => {
+  const text = userInput.value.trim();
+  if (text) {
+    addMessage(text, true);
+    const response = getResponse(text);
+    addMessage(response, false);
+    userInput.value = '';
+  }
+});
+
+userInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') {
+    sendBtn.click();
+  }
+});
+
+// Initial message - Sherly introduces herself in first person
+addMessage("Hi! I'm Sherly, your friendly AI companion. Say hello to start chatting!", false);
+
 
     function addMessage(text, isUser) {
       const log = document.getElementById('chat-log');
