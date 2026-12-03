@@ -318,9 +318,13 @@
     function getContextualResponse(baseResponse, input) {
       const normalized = normalize(input);
       
-      // If user mentioned The Bad Guys before, reference it
+      // If user mentioned The Bad Guys before (in conversation history), reference it
       if (normalized.includes('the bad guys') || normalized.includes('bad guys')) {
-        if (userPreferences.favoriteMovies.includes('The Bad Guys')) {
+        // Check if Bad Guys was mentioned in previous conversation turns (not including current input)
+        const mentionedBefore = conversationHistory.slice(0, -1).some(function(prevInput) {
+          return normalize(prevInput).includes('the bad guys') || normalize(prevInput).includes('bad guys');
+        });
+        if (mentionedBefore || userPreferences.favoriteMovies.includes('The Bad Guys')) {
           return "The Bad Guys is absolutely fantastic! Since you mentioned them before, I remember you love them too! What's your favorite part?";
         }
       }
